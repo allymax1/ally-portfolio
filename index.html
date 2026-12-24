@@ -332,6 +332,7 @@ body.in-case nav{display:none}
 .vbox-err{position:absolute;color:#fff;font-family:var(--mono);font-size:13px;letter-spacing:0.08em;text-transform:uppercase}
 .vbox-close{position:absolute;top:18px;right:22px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer;z-index:2;transition:background .2s}
 .vbox-close:hover{background:rgba(255,255,255,.28)}
+.count-up{font-variant-numeric:tabular-nums}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
 </head>
@@ -608,9 +609,9 @@ body.in-case nav{display:none}
     <h2 class="cs-section-title">What I owned</h2>
     <div class="cs-role-grid">
       <div class="cs-role-card"><div class="cs-role-title">Program Strategy</div><div class="cs-role-desc">Defined the channel strategy, target creator profile, content direction, and KPIs for the program before a single creator was sourced.</div></div>
-      <div class="cs-role-card"><div class="cs-role-title">Creator Sourcing</div><div class="cs-role-desc">Partnered with an agency to build a pipeline of creators. Defined selection criteria, negotiated partnership structures, and managed the onboarding process.</div></div>
-      <div class="cs-role-card"><div class="cs-role-title">Content Systems</div><div class="cs-role-desc">Developed creator briefs, content guidelines, talking points, and format recommendations from scratch — ensuring consistency and quality at scale.</div></div>
-      <div class="cs-role-card"><div class="cs-role-title">Performance Tracking</div><div class="cs-role-desc">Set up tracking infrastructure to monitor views, engagement, and reach across the creator network. Used data to identify proven formats and optimize briefs.</div></div>
+      <div class="cs-role-card"><div class="cs-role-title">Creator Sourcing</div><div class="cs-role-desc">Partnered with agencies and creator marketplaces to build a pipeline of creators. Defined selection criteria, negotiated partnership structure, managed onboarding and end to end campaign processes.</div></div>
+      <div class="cs-role-card"><div class="cs-role-title">Content Systems</div><div class="cs-role-desc">Developed creator briefs, content guidelines, talking points, and format recommendations from scratch, ensuring consistency and quality at scale.</div></div>
+      <div class="cs-role-card"><div class="cs-role-title">Performance Tracking</div><div class="cs-role-desc">Set up tracking infrastructure to monitor views, engagement, and reach across the creator network. Utilize data to identify proven formats, optimize briefs and inform future content strategy.</div></div>
     </div>
   </div>
 
@@ -655,15 +656,7 @@ body.in-case nav{display:none}
     </div>
   </div>
 
-  <div class="cs-divider"></div>
-
-  <div class="cs-section fu d2">
-    <div class="cs-section-label" id="jbr-reflection">Reflection</div>
-    <h2 class="cs-section-title">What I learned</h2>
-    <div class="cs-reflections cs-reflections-text cs-two-col">
-      <p class="cs-body"><strong>Building a creator program is ultimately about building relationships.</strong> There's a lot of operational work goes into maintaining a successful creator program. A big part of my day-to-day involved relationship management, creator satisfaction, and making sure creators had the resources and support to succeed. Retention is so crucial to a sustainable and healthy program.</p>
-      <p class="cs-body"><strong>Strong creative instincts help generate ideas, but performance data helps you understand which ideas are worth scaling.</strong> It's not just about producing content but understanding why certain content resonates and using those insights to make the next campaign stronger.</p>
-      </div></div></div>
+  </div>
 </section>
 
 <!-- FOOTER -->
@@ -817,6 +810,41 @@ function cycleAboutPhoto(){
     const t=e.target.closest&&e.target.closest(clickSel); if(!t) return;
     ensure(); play('click');
   },true);
+})();
+
+// ── COUNT-UP NUMBERS (case studies) ──────────────
+(function(){
+  const SEL='.cs-metric-num,.cs-result-num,.cs-data-ctr';
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const els=[...document.querySelectorAll(SEL)];
+  const ease=t=>1-Math.pow(1-t,3);
+  els.forEach(el=>{ el.classList.add('count-up'); el._final=el.textContent; });
+  function parts(txt){ return txt.split(/(\d+(?:\.\d+)?)/); }
+  function setAt(el,k){
+    const ps=parts(el._final);
+    el.textContent=ps.map((x,i)=>{
+      if(i%2===0) return x;
+      const dec=(x.split('.')[1]||'').length, v=parseFloat(x)*k;
+      return dec?v.toFixed(dec):String(Math.round(v));
+    }).join('');
+  }
+  function run(el){
+    if(el._done) return; el._done=true;
+    if(reduce){ el.textContent=el._final; return; }
+    const D=1400, t0=performance.now();
+    (function f(now){
+      const k=Math.min(1,(now-t0)/D);
+      if(k<1){ setAt(el,ease(k)); requestAnimationFrame(f); } else el.textContent=el._final;
+    })(t0);
+  }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) run(e.target); }),{threshold:0.4});
+  els.forEach(el=>{ if(!reduce) setAt(el,0); io.observe(el); });
+  // replay when a case study is reopened
+  document.querySelectorAll('.cs-page').forEach(pg=>{
+    new MutationObserver(()=>{
+      if(!pg.classList.contains('active')) pg.querySelectorAll(SEL).forEach(el=>{ el._done=false; if(!reduce) setAt(el,0); });
+    }).observe(pg,{attributes:true,attributeFilter:['class']});
+  });
 })();
 
 // ── PLAY VIDEO LIGHTBOX ──────────────────────────
